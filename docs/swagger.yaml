@@ -1,0 +1,269 @@
+definitions:
+  model.HybridPayload:
+    properties:
+      data:
+        type: string
+      iv:
+        description: IV            []byte `json:"iv"`
+        type: string
+      key:
+        type: string
+    type: object
+  model.VaultSwaggerModel:
+    properties:
+      create_time:
+        example: "2025-04-22T02:14:23.654814491Z"
+        type: string
+      custom_metadata:
+        type: string
+      deletion_time:
+        example: ""
+        type: string
+      destroyed:
+        type: boolean
+      version:
+        example: "1"
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /v1/vault:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        write the object in the vault.
+        Example request body before encoding :
+        {
+        "basePath": "storage",
+        "userAccount": "3a141ec8-a1f0-4091-aa8f-401aace2d978",
+        "configName": "SKT",
+        "content": {
+        "storageType": "s3",
+        "endpoint": "https://api.endpoint.com",
+        "accessKeyId": "accessKeyId",
+        "secretAccessKey": "secretAccessKey"
+        }
+        }
+      parameters:
+      - description: encode base64 model.VaultStorageConfig
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/model.HybridPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.VaultSwaggerModel'
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: write to vault
+      tags:
+      - Vault
+  /v1/vault/{basePath}/{userGuid}:
+    get:
+      description: |-
+        Read the values stored in the vault.
+        Example response body after decoded :
+        {
+        "data": [{
+        "data": {
+        "accessKeyId": "accessKeyId",
+        "endpoint": "https://api.endpoint.com",
+        "secretAccessKey": "secretAccessKey",
+        "storageType": "s3"
+        },
+        "metadata": {
+        "created_time": "2025-04-15T08:24:56.85346472Z",
+        "custom_metadata": null,
+        "deletion_time": "",
+        "destroyed": false,
+        "version": 1
+        }
+        }],
+        "timestamp": "1744706255306",
+        "hmac_data": "5568ca1fcd26f32c742296ff894dab8f93d7b34bb39a2dbfa6f546778cc9b200"
+        }
+      parameters:
+      - description: vault basePath
+        in: path
+        name: basePath
+        required: true
+        type: string
+      - description: vault middlePath
+        in: path
+        name: userGuid
+        required: true
+        type: string
+      - description: list with detail
+        in: query
+        name: detail
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.HybridPayload'
+            type: array
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: secret list read vault
+      tags:
+      - Vault
+  /v1/vault/{basePath}/{userGuid}/{configName}:
+    delete:
+      description: Read the value stored in the vault.
+      parameters:
+      - description: vault basePath
+        in: path
+        name: basePath
+        required: true
+        type: string
+      - description: vault middlePath
+        in: path
+        name: userGuid
+        required: true
+        type: string
+      - description: vault lastPath
+        in: path
+        name: configName
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: secret read vault
+      tags:
+      - Vault
+    get:
+      description: |-
+        Read the value stored in the vault.
+        Example response body after decoded :
+        {
+        "data": {
+        "data": {
+        "accessKeyId": "accessKeyId",
+        "endpoint": "https://api.endpoint.com",
+        "secretAccessKey": "secretAccessKey",
+        "storageType": "s3"
+        },
+        "metadata": {
+        "created_time": "2025-04-15T08:24:56.85346472Z",
+        "custom_metadata": null,
+        "deletion_time": "",
+        "destroyed": false,
+        "version": 1
+        }
+        },
+        "timestamp": "1744706255306",
+        "hmac_data": "5568ca1fcd26f32c742296ff894dab8f93d7b34bb39a2dbfa6f546778cc9b200"
+        }
+      parameters:
+      - description: vault basePath
+        in: path
+        name: basePath
+        required: true
+        type: string
+      - description: vault middlePath
+        in: path
+        name: userGuid
+        required: true
+        type: string
+      - description: vault lastPath
+        in: path
+        name: configName
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.HybridPayload'
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: secret read vault
+      tags:
+      - Vault
+    put:
+      consumes:
+      - application/json
+      description: |-
+        update the object in the vault.
+        Example request body before encoding :
+        {
+        "storageType": "s3",
+        "endpoint": "https://api.endpoint.com",
+        "accessKeyId": "accessKeyId",
+        "secretAccessKey": "secretAccessKey"
+        }
+      parameters:
+      - description: vault basePath
+        in: path
+        name: basePath
+        required: true
+        type: string
+      - description: vault middlePath
+        in: path
+        name: userGuid
+        required: true
+        type: string
+      - description: vault lastPath
+        in: path
+        name: configName
+        required: true
+        type: string
+      - description: encode base64 model.StorageConfig
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/model.HybridPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.VaultSwaggerModel'
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: update to vault
+      tags:
+      - Vault
+swagger: "2.0"

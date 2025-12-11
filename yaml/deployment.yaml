@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cp-migration-auth
+  namespace: cp-portal
+spec:
+  selector:
+    matchLabels:
+      app: cp-migration-auth
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: cp-migration-auth
+    spec:
+      containers:
+      - name: cp-migration-auth
+        image: "${REPOSITORY_URL/$REPOSITORY_PROJECT_NAME/cp-migration-auth:latest}"
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8911
+        envFrom:
+        - secretRef:
+            name: cp-migration-auth-secret
+        - configMapRef:
+            name: cp-migration-auth-config
+      imagePullSecrets:
+      - name: cp-regcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cp-migration-auth
+  namespace: cp-portal
+  labels:
+    app: cp-migration-auth
+spec:
+  ports:
+  - port: 80
+    targetPort: 8911
+    protocol: TCP
+  selector:
+    app: cp-migration-auth
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cp-migration-auth-config
+  namespace: cp-portal
+  labels:
+    app: cp-portal
+data:
+  VAULT_URL: "${VAULT_URL}"
+  KEYCLOAK_URI: "${KEYCLOAK_URI}"
+  KEYCLOAK_CP_REALM: "${KEYCLOAK_CP_REALM}"
+
